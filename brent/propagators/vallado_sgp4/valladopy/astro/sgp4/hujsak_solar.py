@@ -420,9 +420,9 @@ class DeepSpace:
 
         f1 = (0.5 * sinf * cosf + 0.5 * delta + e_x * (sinf - sinf**3 / 3))
         f2 = 0.5 * sinf**2 - 0.25 - e_x * cosf**3 / 3
-        # Breaking F1 = -F3 assumption:
-        f3 = (-0.5 * sinf * cosf + 0.5 * delta + e_x * sinf**3 / 3)
-        f4 = -(2 + 3 * e0**2) * (f1 + f3)
+        # Hujsak derivation:
+        f3 =  (-0.5 * sinf * cosf + 0.5 * delta + e_x * sinf**3 / 2)
+        f4 = -(2 + 3 * e0**2) * e_x * cosf
 
         return f1, f2, f3
 
@@ -524,26 +524,27 @@ class DeepSpace:
         # Constants
         zns, zes, znl, zel = 1.19459e-5, 0.01675, 1.5835218e-4, 0.0549
 
-        # Keep SGP4 Solar long-period corrections:
-        out = self.dscom_out
-
-        gamma_s = out.zmos + zns * t
+        # Solar periodic corrections:
+        gamma_s = self.dscom_out.zmos + zns * t
         f_s = gamma_s + 2 * zes * np.sin(gamma_s)
 
-        sin_f_s = np.sin(f_s)
-        f2_s = 0.5 * sin_f_s**2 - 0.25
-        f3_s = -0.5 * sin_f_s * np.cos(f_s)
+        ses, sis, sls, sghs, shs = self._hujsak_periodic_corrections(gamma_s, f_s, zes, solar=True)
 
-        ses = out.se2 * f2_s + out.se3 * f3_s
-        sis = out.si2 * f2_s + out.si3 * f3_s
-        sls = out.sl2 * f2_s + out.sl3 * f3_s + out.sl4 * sin_f_s
-        sghs = out.sgh2 * f2_s + out.sgh3 * f3_s + out.sgh4 * sin_f_s
-        shs = out.sh2 * f2_s + out.sh3 * f3_s
+        # Keep SGP4 Lunar long-period handling:
+        out = self.dscom_out
 
-        # Lunar long-period corrections:
-        gamma_l = self.dscom_out.zmol + znl * t
+        gamma_l = out.zmol + znl * t
         f_l = gamma_l + 2 * zel * np.sin(gamma_l)
-        sel, sil, sll, sghl, shll = self._hujsak_periodic_corrections(gamma_l, f_l, zel, solar=False)
+
+        sin_f_l = np.sin(f_l)
+        f2_l = 0.5 * sin_f_l**2 - 0.25
+        f3_l = -0.5 * sin_f_l * np.cos(f_l)
+
+        sel = out.ee2 * f2_l + out.e3 * f3_l
+        sil = out.xi2 * f2_l + out.xi3 * f3_l
+        sll = out.xl2 * f2_l + out.xl3 * f3_l + out.xl4 * sin_f_l
+        sghl = out.xgh2 * f2_l + out.xgh3 * f3_l + out.xgh4 * sin_f_l
+        shll = out.xh2 * f2_l + out.xh3 * f3_l
 
         # Initialize periodics
         pe = ses + sel

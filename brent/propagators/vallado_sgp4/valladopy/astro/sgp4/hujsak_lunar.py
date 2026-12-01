@@ -420,9 +420,9 @@ class DeepSpace:
 
         f1 = (0.5 * sinf * cosf + 0.5 * delta + e_x * (sinf - sinf**3 / 3))
         f2 = 0.5 * sinf**2 - 0.25 - e_x * cosf**3 / 3
-        # Breaking F1 = -F3 assumption:
-        f3 = (-0.5 * sinf * cosf + 0.5 * delta + e_x * sinf**3 / 3)
-        f4 = -(2 + 3 * e0**2) * (f1 + f3)
+        # Hujsak derivation:
+        f3 =  (-0.5 * sinf * cosf + 0.5 * delta + e_x * sinf**3 / 2)
+        f4 = -(2 + 3 * e0**2) * e_x * cosf
 
         return f1, f2, f3
 
