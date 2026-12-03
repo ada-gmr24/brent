@@ -429,7 +429,7 @@ class DeepSpace:
     # Calculating 5 orbital element corrections:
 
 
-    def _hujsak_periodic_corrections(self, gamma_x, f_x, e_x, solar):
+    def hujsak_periodic_corrections(self, gamma_x, f_x, e_x, solar):
         """
         Compute 5 long-period lunisolar orbital-element corrections
         using full expressions from Hujsak (1979).
@@ -559,9 +559,9 @@ class DeepSpace:
         zm = zmol + znl * t
         zf = zm + 2 * zel * np.sin(zm)
 
-        if self.PERIODIC_MODE in ("lunar", "lunisolar"):
+        if self.periodic_mode in ("lunar", "lunisolar"):
             # Hujsak lunar corrections
-            sel, sil, sll, sghl, shll = self._hujsak_periodic_corrections(
+            sel, sil, sll, sghl, shll = self.hujsak_periodic_corrections(
                 zm, zf, zel, solar=False
             )
         else:
