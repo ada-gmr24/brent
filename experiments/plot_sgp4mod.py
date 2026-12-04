@@ -72,7 +72,7 @@ def plot_along_track_comparison(
         ax.set_xlim(pd.to_datetime(xlim))
     if ylim is not None:
         ax.set_ylim(ylim)
-
+    ax.margins(x=0)  # no padding
     fig.tight_layout()
     output_file = Path(output_file)
     output_file.parent.mkdir(parents=True, exist_ok=True)
